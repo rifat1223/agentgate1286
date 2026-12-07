@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info:
+  title: Loyalty API
+  version: 1.0.0
+  description: A new REST tool for the QA5 adoption test. Import it into AgentGate without code changes.
+servers:
+  - url: http://demo-tools:8081
+paths:
+  /loyalty/{customerId}/points:
+    get:
+      operationId: get_loyalty_points
+      summary: Get a customer's loyalty points balance
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^C[0-9]{4}$" }
+      responses:
+        "200": { description: Points balance }

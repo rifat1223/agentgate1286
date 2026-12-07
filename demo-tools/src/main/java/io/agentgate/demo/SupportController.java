@@ -78,6 +78,14 @@ public class SupportController {
         return Map.of("format", "csv", "content", sb.toString());
     }
 
+    /** Not in openapi.yaml on purpose: the QA5 adoption test adds it from loyalty-openapi.yaml. */
+    @GetMapping("/loyalty/{customerId}/points")
+    public Map<String, Object> loyaltyPoints(@PathVariable String customerId) {
+        if (data.customer(customerId) == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "customer not found");
+        int points = Math.abs(customerId.hashCode() % 5000);
+        return Map.of("customerId", customerId, "points", points, "tier", points > 2500 ? "gold" : "silver");
+    }
+
     @PostMapping("/chaos/down")
     public Map<String, Object> down(@RequestParam(defaultValue = "30") long seconds) {
         chaos.goDown(seconds);
