@@ -16,7 +16,6 @@ import org.springframework.web.client.RestClient;
 import io.agentgate.gateway.common.Clearance;
 import io.agentgate.gateway.common.Json;
 import io.agentgate.gateway.common.RiskLevel;
-import io.agentgate.gateway.identity.AgentRepository;
 import io.agentgate.gateway.identity.AgentService;
 import io.agentgate.gateway.policy.PolicyDocument;
 import io.agentgate.gateway.policy.PolicyService;
@@ -34,17 +33,15 @@ public class DemoSeeder {
     private static final Logger log = LoggerFactory.getLogger(DemoSeeder.class);
 
     private final DemoProperties demo;
-    private final AgentRepository agentRepository;
     private final AgentService agents;
     private final ToolService tools;
     private final PolicyService policies;
     private final Json json;
     private final RestClient http;
 
-    public DemoSeeder(DemoProperties demo, AgentRepository agentRepository, AgentService agents, ToolService tools,
+    public DemoSeeder(DemoProperties demo, AgentService agents, ToolService tools,
                       PolicyService policies, Json json, RestClient.Builder builder) {
         this.demo = demo;
-        this.agentRepository = agentRepository;
         this.agents = agents;
         this.tools = tools;
         this.policies = policies;
@@ -61,7 +58,7 @@ public class DemoSeeder {
     }
 
     private void seedAgents() {
-        if (agentRepository.count() > 0) return;
+        if (agents.count() > 0) return;
         agents.registerWithSecret("support-bot", "Customer support bot", Clearance.LOW, "support",
                 require(demo.supportBotSecret(), "support-bot"));
         // Support handles many customers an hour, so its write cap is above the default of 20.

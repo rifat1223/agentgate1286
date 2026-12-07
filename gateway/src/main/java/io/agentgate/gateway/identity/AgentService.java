@@ -63,6 +63,11 @@ public class AgentService {
     }
 
     @Transactional(readOnly = true)
+    public long count() {
+        return repository.count();
+    }
+
+    @Transactional(readOnly = true)
     public Agent get(String clientId) {
         return repository.findById(clientId).orElseThrow(() -> new NotFoundException("No agent '" + clientId + "'"));
     }
