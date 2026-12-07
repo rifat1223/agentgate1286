@@ -135,6 +135,7 @@ public class AuditWriter implements SmartLifecycle {
                     idle = true;
                     continue;
                 }
+                idle = false; // includes retrying a failed batch, so flush() does not report done too early
                 // The spool file always holds exactly the entries in `pending` (loaded at startup or
                 // added after a failed write), so once they are written the file can go.
                 boolean hadPending = !pending.isEmpty();
