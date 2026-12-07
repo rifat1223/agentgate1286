@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verify audit chain')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Audit chain verification</h1>
+    <p th:if="${report.valid()}" class="ok" th:text="'Intact: ' + ${report.rowsChecked()} + ' rows checked, head #' + ${report.headSeq()}"></p>
+    <p th:unless="${report.valid()}" class="err"
+       th:text="'TAMPERING DETECTED at row #' + ${report.firstBadSeq()} + ': ' + ${report.problem()}"></p>
+    <p><a th:href="@{/ui/audit}">Back to search</a></p>
+</main>
+</body>
+</html>

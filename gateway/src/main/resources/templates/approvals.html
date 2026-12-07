@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Approvals')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Approvals</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form method="get" th:action="@{/ui/approvals}" class="filters">
+        <select name="status">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+        </select>
+        <button type="submit">Show</button>
+    </form>
+    <p th:if="${page.totalElements == 0}">Nothing here.</p>
+    <table th:unless="${page.totalElements == 0}">
+        <tr><th>Requested</th><th>Agent</th><th>For user</th><th>Tool</th><th>Status</th><th>Expires</th><th></th></tr>
+        <tr th:each="a : ${page.content}">
+            <td th:text="${a.createdAt}"></td>
+            <td th:text="${a.agentId}"></td>
+            <td th:text="${a.userId}"></td>
+            <td th:text="${a.toolName}"></td>
+            <td><span class="tag" th:text="${a.status}"></span></td>
+            <td th:text="${a.expiresAt}"></td>
+            <td><a th:href="@{/ui/approvals/{id}(id=${a.id})}">Open</a></td>
+        </tr>
+    </table>
+    <p class="muted">This page does not refresh itself; reload to see new requests. Approvers are also notified by webhook.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Kill switch')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Kill switch</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form method="post" th:action="@{/ui/kill-switches}" class="filters">
+        <select name="scope">
+            <option th:each="s : ${scopes}" th:value="${s}" th:text="${s}"></option>
+        </select>
+        <input name="target" placeholder="agent id or tool name (empty for ALL_WRITES)">
+        <input name="reason" placeholder="reason" required>
+        <button type="submit" class="danger">Activate</button>
+    </form>
+    <table>
+        <tr><th>#</th><th>Scope</th><th>Target</th><th>Reason</th><th>By</th><th>When</th><th>Active</th><th></th></tr>
+        <tr th:each="k : ${switches.content}">
+            <td th:text="${k.id}"></td>
+            <td th:text="${k.scope}"></td>
+            <td th:text="${k.target}"></td>
+            <td th:text="${k.reason}"></td>
+            <td th:text="${k.activatedBy}"></td>
+            <td th:text="${k.activatedAt}"></td>
+            <td><span class="tag" th:classappend="${k.active} ? 'red' : ''" th:text="${k.active} ? 'ACTIVE' : 'lifted'"></span></td>
+            <td><form th:if="${k.active}" method="post" th:action="@{/ui/kill-switches/{id}/deactivate(id=${k.id})}">
+                <button type="submit">Lift</button></form></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Audit record')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Audit record <span th:text="${explained.seq}"></span></h1>
+    <p class="summary" th:text="${explained.summary}"></p>
+    <dl class="facts">
+        <dt>Call id</dt><dd th:text="${explained.record.callId()}"></dd>
+        <dt>Trace id</dt><dd th:text="${explained.traceId}"></dd>
+        <dt>Hash</dt><dd><code th:text="${explained.record.hash()}"></code></dd>
+        <dt>Previous hash</dt><dd><code th:text="${explained.record.prevHash()}"></code></dd>
+    </dl>
+    <p><a th:href="@{/ui/audit}">Back to search</a></p>
+</main>
+</body>
+</html>

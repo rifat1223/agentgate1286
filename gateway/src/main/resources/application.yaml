@@ -1,0 +1,120 @@
+server:
+  port: 8080
+  shutdown: graceful
+  # Tomcat request threads are virtual threads; approval waits hold no platform thread (ADR-0001).
+  tomcat:
+    max-http-form-post-size: 1MB
+
+spring:
+  application:
+    name: agentgate
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/agentgate}
+    username: ${SPRING_DATASOURCE_USERNAME:agentgate}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      # Fail fast when the database is down so fail-safe behaviour (QA4) kicks in quickly.
+      connection-timeout: 2000
+      validation-timeout: 1000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 200
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+
+agentgate:
+  security:
+    issuer: agentgate
+    token-ttl: 15m
+    key-file: ${AGENTGATE_SECURITY_KEY_FILE:}
+    admin-user: admin
+    admin-password: ${AGENTGATE_SECURITY_ADMIN_PASSWORD}
+    approver-user: approver
+    approver-password: ${AGENTGATE_SECURITY_APPROVER_PASSWORD}
+    auditor-user: auditor
+    auditor-password: ${AGENTGATE_SECURITY_AUDITOR_PASSWORD}
+  policy:
+    refresh-interval-ms: 5000
+    low-risk-grace: 5m
+  approval:
+    timeout: ${AGENTGATE_APPROVAL_TIMEOUT:120s}
+    public-base-url: ${AGENTGATE_PUBLIC_BASE_URL:http://localhost:8080}
+  limits:
+    agent-rate-per-second: 50
+    tool-rate-per-second: 500
+    agent-daily-quota: 100000
+    tool-daily-quota: 1000000
+    write-cap-per-hour: 20
+  guards:
+    max-result-chars: 20000
+    # Applied in this order. min-clearance = lowest agent clearance allowed to see the raw value.
+    redaction:
+      - name: email
+        pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+        min-clearance: MEDIUM
+      - name: bd-phone
+        pattern: '(?<!\d)(?:\+?88[\s-]?)?01[3-9]\d{2}[\s-]?\d{6}(?!\d)'
+        min-clearance: MEDIUM
+      - name: national-id
+        pattern: '(?<!\d)(?:\d{17}|\d{13}|\d{10})(?!\d)'
+        min-clearance: HIGH
+  webhook:
+    url: ${AGENTGATE_WEBHOOK_URL:}
+    secret: ${AGENTGATE_WEBHOOK_SECRET}
+  audit:
+    spool-file: ${AGENTGATE_AUDIT_SPOOL:./data/audit-spool.ndjson}
+    batch-size: 500
+    checkpoint-interval-ms: 300000
+  downstream:
+    default-timeout: 5s
+    failure-rate-threshold: 50
+    sliding-window-size: 10
+    minimum-calls: 5
+    open-state-wait: 15s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json

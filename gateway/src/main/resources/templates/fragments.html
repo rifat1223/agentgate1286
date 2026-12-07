@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · AgentGate'">AgentGate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="nav" class="nav">
+    <strong>AgentGate</strong>
+    <a th:href="@{/ui}">Overview</a>
+    <a th:href="@{/ui/approvals}">Approvals</a>
+    <a th:href="@{/ui/audit}">Audit</a>
+    <a th:href="@{/ui/kill-switches}">Kill switch</a>
+    <a th:href="@{/ui/playground}">Policy playground</a>
+    <a th:href="@{/swagger-ui.html}">API docs</a>
+    <form th:action="@{/logout}" method="post" class="inline"><button type="submit" class="link">Sign out</button></form>
+</header>
+<div th:fragment="flash">
+    <p class="ok" th:if="${message}" th:text="${message}"></p>
+    <p class="err" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

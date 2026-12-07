@@ -49,17 +49,22 @@ public class Redactor {
     }
 
     /** Deep copy of a JSON-like value with every string masked as for the lowest clearance (used for the audit log). */
-    @SuppressWarnings("unchecked")
     public Object redactForAudit(Object value) {
-        if (value instanceof String s) return redact(s, Clearance.LOW);
+        return redactDeep(value, Clearance.LOW);
+    }
+
+    /** Deep copy of a JSON-like value (maps, lists, strings) with strings masked for the given clearance. */
+    @SuppressWarnings("unchecked")
+    public Object redactDeep(Object value, Clearance clearance) {
+        if (value instanceof String s) return redact(s, clearance);
         if (value instanceof Map<?, ?> m) {
             Map<String, Object> copy = new LinkedHashMap<>();
-            ((Map<String, Object>) m).forEach((k, v) -> copy.put(k, redactForAudit(v)));
+            ((Map<String, Object>) m).forEach((k, v) -> copy.put(k, redactDeep(v, clearance)));
             return copy;
         }
         if (value instanceof List<?> l) {
             List<Object> copy = new ArrayList<>(l.size());
-            for (Object o : l) copy.add(redactForAudit(o));
+            for (Object o : l) copy.add(redactDeep(o, clearance));
             return copy;
         }
         return value;

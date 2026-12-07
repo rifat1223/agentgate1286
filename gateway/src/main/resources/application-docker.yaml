@@ -1,0 +1,6 @@
+# Profile used inside Docker Compose: state that must survive restarts goes to the /data volume.
+agentgate:
+  security:
+    key-file: /data/jwt-signing-key.json
+  audit:
+    spool-file: /data/audit-spool.ndjson

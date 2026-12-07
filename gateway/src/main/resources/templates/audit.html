@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Audit')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Audit trail</h1>
+    <form method="get" th:action="@{/ui/audit}" class="filters">
+        <input name="agentId" placeholder="agent" th:value="${agentId}">
+        <input name="userId" placeholder="end user" th:value="${userId}">
+        <input name="tool" placeholder="tool" th:value="${tool}">
+        <input name="outcome" placeholder="outcome (e.g. BLOCKED)" th:value="${outcome}">
+        <input name="callId" placeholder="call id" th:value="${callId}">
+        <button type="submit">Search</button>
+        <a th:href="@{/ui/audit-verify}">Verify chain</a>
+    </form>
+    <p th:text="${result.totalItems()} + ' records'"></p>
+    <table>
+        <tr><th>#</th><th>Time</th><th>Agent</th><th>User</th><th>Tool</th><th>Decision</th><th>Rule</th><th>Outcome</th><th>ms</th></tr>
+        <tr th:each="r : ${result.items()}">
+            <td><a th:href="@{/ui/audit/{seq}(seq=${r.seq()})}" th:text="${r.seq()}"></a></td>
+            <td th:text="${r.timestamp()}"></td>
+            <td th:text="${r.agentId()}"></td>
+            <td th:text="${r.userId()}"></td>
+            <td th:text="${r.toolName()}"></td>
+            <td th:text="${r.decision()}"></td>
+            <td th:text="${r.ruleId()}"></td>
+            <td><span class="tag" th:classappend="${r.outcome() == 'SUCCESS'} ? 'green' : ''" th:text="${r.outcome()}"></span></td>
+            <td th:text="${r.latencyMs()}"></td>
+        </tr>
+    </table>
+    <p>
+        <a th:if="${result.page() > 0}" th:href="@{/ui/audit(agentId=${agentId},userId=${userId},tool=${tool},outcome=${outcome},callId=${callId},page=${result.page() - 1})}">Newer</a>
+        <a th:if="${result.page() + 1 < result.totalPages()}" th:href="@{/ui/audit(agentId=${agentId},userId=${userId},tool=${tool},outcome=${outcome},callId=${callId},page=${result.page() + 1})}">Older</a>
+    </p>
+</main>
+</body>
+</html>

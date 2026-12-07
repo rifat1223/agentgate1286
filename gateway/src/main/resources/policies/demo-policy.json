@@ -1,0 +1,71 @@
+{
+  "description": "Demo policy for the support system. Anything not allowed here is denied.",
+  "rules": [
+    {
+      "id": "analytics-no-refunds",
+      "description": "The analytics agent never writes",
+      "effect": "DENY", "agent": "analytics-bot", "tool": "issue_refund", "priority": 10
+    },
+    {
+      "id": "analytics-no-messages",
+      "effect": "DENY", "agent": "analytics-bot", "tool": "send_message", "priority": 10
+    },
+    {
+      "id": "support-own-order",
+      "description": "Support bot reads only the requesting customer's own orders",
+      "effect": "ALLOW", "agent": "support-bot", "tool": "get_order", "priority": 100,
+      "conditions": [ { "arg": "customerId", "op": "EQUALS_USER" } ]
+    },
+    {
+      "id": "support-own-order-list",
+      "effect": "ALLOW", "agent": "support-bot", "tool": "list_orders", "priority": 100,
+      "conditions": [ { "arg": "customerId", "op": "EQUALS_USER" } ]
+    },
+    {
+      "id": "support-own-profile",
+      "effect": "ALLOW", "agent": "support-bot", "tool": "get_customer", "priority": 100,
+      "conditions": [ { "arg": "customerId", "op": "EQUALS_USER" } ]
+    },
+    {
+      "id": "support-refund-up-to-2000-bdt",
+      "description": "Refunds up to 2,000 BDT for the requesting customer (always held for approval: high risk)",
+      "effect": "ALLOW", "agent": "support-bot", "tool": "issue_refund", "priority": 100,
+      "conditions": [
+        { "arg": "customerId", "op": "EQUALS_USER" },
+        { "arg": "currency", "op": "EQ", "value": "BDT" },
+        { "arg": "amount", "op": "LTE", "value": 2000 }
+      ]
+    },
+    {
+      "id": "support-sms-review",
+      "description": "DRY RUN: would we block SMS? Logged only.",
+      "effect": "DENY", "agent": "support-bot", "tool": "send_message", "priority": 50, "dryRun": true,
+      "conditions": [ { "arg": "channel", "op": "EQ", "value": "sms" } ]
+    },
+    {
+      "id": "support-message-own-customer",
+      "effect": "ALLOW", "agent": "support-bot", "tool": "send_message", "priority": 100,
+      "conditions": [
+        { "arg": "customerId", "op": "EQUALS_USER" },
+        { "arg": "channel", "op": "IN", "value": ["email", "sms"] }
+      ]
+    },
+    {
+      "id": "ops-read-any-customer",
+      "description": "Operations agent may read any customer's data",
+      "effect": "ALLOW", "agent": "ops-bot", "tool": "get_*", "priority": 200
+    },
+    {
+      "id": "ops-list-any-customer",
+      "effect": "ALLOW", "agent": "ops-bot", "tool": "list_orders", "priority": 200
+    },
+    {
+      "id": "analytics-export",
+      "effect": "ALLOW", "agent": "analytics-bot", "tool": "export_report", "priority": 200
+    },
+    {
+      "id": "everyone-knowledge-base",
+      "effect": "ALLOW", "agent": "*", "tool": "kb_*", "priority": 300
+    }
+  ]
+}

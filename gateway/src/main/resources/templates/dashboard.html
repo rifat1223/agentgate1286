@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Overview')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Overview</h1>
+    <div class="cards">
+        <a class="card" th:href="@{/ui/approvals}"><span class="num" th:text="${pending}">0</span>pending approvals</a>
+        <a class="card" th:href="@{/ui/kill-switches}"><span class="num" th:text="${activeSwitches}">0</span>active kill switches</a>
+        <div class="card"><span class="num" th:text="${policyVersion} ?: '-'">-</span>active policy version</div>
+        <div class="card"><span class="num" th:text="${tools}">0</span>registered tools</div>
+        <div class="card" th:classappend="${storeReachable} ? '' : 'bad'">
+            <span class="num" th:text="${storeReachable} ? 'OK' : 'DOWN'">OK</span>policy store</div>
+    </div>
+    <h2>Downstream health</h2>
+    <p th:if="${#lists.isEmpty(health)}">No tool has been called yet.</p>
+    <table th:unless="${#lists.isEmpty(health)}">
+        <tr><th>Tool</th><th>Circuit</th><th>Failure rate</th><th>Calls in window</th><th>Rejected while open</th></tr>
+        <tr th:each="h : ${health}">
+            <td th:text="${h.tool()}"></td>
+            <td><span class="tag" th:classappend="${h.state() == 'CLOSED'} ? 'green' : 'red'" th:text="${h.state()}"></span></td>
+            <td th:text="${h.failureRatePercent() < 0} ? '-' : ${#numbers.formatDecimal(h.failureRatePercent(), 1, 1)} + '%'"></td>
+            <td th:text="${h.bufferedCalls()}"></td>
+            <td th:text="${h.notPermittedCalls()}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

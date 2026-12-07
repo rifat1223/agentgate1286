@@ -56,6 +56,7 @@ public class PolicyService {
         PolicyVersion target = get(version);
         if (target.getStatus() == PolicyStatus.ACTIVE) return target;
         repository.findByStatus(PolicyStatus.ACTIVE).forEach(v -> v.changeStatus(PolicyStatus.ARCHIVED, by));
+        repository.flush(); // the old ACTIVE row must be archived first: a unique index allows only one
         target.changeStatus(PolicyStatus.ACTIVE, by);
         events.publishEvent(new PolicyCache.PolicyActivatedEvent(version, PolicyStatus.ACTIVE));
         return target;
@@ -68,6 +69,7 @@ public class PolicyService {
         PolicyVersion target = get(version);
         if (target.getStatus() == PolicyStatus.ACTIVE) throw new BadRequestException("Version " + version + " is already active");
         repository.findByStatus(PolicyStatus.SHADOW).forEach(v -> v.changeStatus(PolicyStatus.DRAFT, by));
+        repository.flush();
         target.changeStatus(PolicyStatus.SHADOW, by);
         events.publishEvent(new PolicyCache.PolicyActivatedEvent(version, PolicyStatus.SHADOW));
         return target;

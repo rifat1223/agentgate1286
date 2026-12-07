@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Policy playground')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Policy playground</h1>
+    <p class="muted">Test a sample call against the active policy (or a stored version) and see which rule decides.</p>
+    <form method="post" th:action="@{/ui/playground}" class="stack">
+        <label>Agent <input name="agentId" th:value="${form.agentId}" required></label>
+        <label>End user <input name="userId" th:value="${form.userId}"></label>
+        <label>Tool <input name="tool" th:value="${form.tool}" required></label>
+        <label>Policy version (empty = active) <input name="version" th:value="${form.version}"></label>
+        <label>Arguments (JSON) <textarea name="arguments" rows="9" th:text="${form.arguments}"></textarea></label>
+        <button type="submit" class="primary">Evaluate</button>
+    </form>
+    <p class="err" th:if="${error}" th:text="${error}"></p>
+    <div th:if="${decision}">
+        <h2 th:class="${decision.allowed()} ? 'ok' : 'err'"
+            th:text="(${decision.allowed()} ? 'ALLOWED' : 'DENIED') + ' by ' + ${decision.ruleId()}"></h2>
+        <p th:text="${decision.reason()}"></p>
+        <table>
+            <tr><th>Rule</th><th>Effect</th><th>Matched</th><th>Dry-run</th><th>Detail</th></tr>
+            <tr th:each="t : ${decision.trace()}">
+                <td th:text="${t.ruleId()}"></td><td th:text="${t.effect()}"></td>
+                <td th:text="${t.matched()} ? 'yes' : 'no'"></td><td th:text="${t.dryRun()} ? 'yes' : ''"></td>
+                <td th:text="${t.detail()}"></td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

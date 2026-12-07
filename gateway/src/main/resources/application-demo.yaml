@@ -1,0 +1,8 @@
+# Seeds demo agents, imports the demo tools and activates the demo policy on first start.
+agentgate:
+  demo:
+    enabled: true
+    tools-base-url: ${AGENTGATE_DEMO_TOOLS_BASE_URL:http://localhost:8081}
+    support-bot-secret: ${AGENTGATE_DEMO_SUPPORT_BOT_SECRET}
+    ops-bot-secret: ${AGENTGATE_DEMO_OPS_BOT_SECRET}
+    analytics-bot-secret: ${AGENTGATE_DEMO_ANALYTICS_BOT_SECRET}

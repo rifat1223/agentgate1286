@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Approval')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main>
+    <h1>Approval <small th:text="${a.id}"></small></h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <dl class="facts">
+        <dt>Status</dt><dd><span class="tag" th:text="${a.status}"></span></dd>
+        <dt>Agent</dt><dd th:text="${a.agentId}"></dd>
+        <dt>Acting for</dt><dd th:text="${a.userId} ?: '(no end user given)'"></dd>
+        <dt>Tool</dt><dd th:text="${a.toolName} + ' (' + ${a.riskLevel} + ' risk)'"></dd>
+        <dt>Requested</dt><dd th:text="${a.createdAt}"></dd>
+        <dt>Expires</dt><dd th:text="${a.expiresAt}"></dd>
+        <dt th:if="${a.decidedBy}">Decided by</dt><dd th:if="${a.decidedBy}" th:text="${a.decidedBy} + ' - ' + (${a.decisionNote} ?: '')"></dd>
+        <dt th:if="${a.resultText}">Result</dt><dd th:if="${a.resultText}"><pre th:text="${a.resultText}"></pre></dd>
+    </dl>
+    <h2>Arguments</h2>
+    <pre th:text="${argumentsPretty}"></pre>
+    <div th:if="${a.status.name() == 'PENDING'}" class="decide">
+        <form method="post" th:action="@{/ui/approvals/{id}/approve(id=${a.id})}">
+            <label>Edit arguments before approving (optional, JSON)
+                <textarea name="editedArguments" rows="8" placeholder="Leave empty to approve as requested"></textarea></label>
+            <label>Note <input type="text" name="note" maxlength="300"></label>
+            <button type="submit" class="primary">Approve</button>
+        </form>
+        <form method="post" th:action="@{/ui/approvals/{id}/reject(id=${a.id})}">
+            <label>Reason <input type="text" name="note" maxlength="300"></label>
+            <button type="submit" class="danger">Reject</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
