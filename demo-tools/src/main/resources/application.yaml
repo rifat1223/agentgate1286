@@ -1,0 +1,30 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: demo-tools
+  threads:
+    virtual:
+      enabled: true
+demo:
+  latency-ms: ${DEMO_LATENCY_MS:20}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+logging:
+  structured:
+    format:
+      console: ecs

@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Demo Support System
+  version: 1.0.0
+  description: Downstream REST API that AgentGate imports as tools (FR1).
+servers:
+  - url: http://demo-tools:8081
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: get_order
+      summary: Look up one order for a customer
+      x-agentgate-risk: low
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^O[0-9]{4}$" }
+        - name: customerId
+          in: query
+          required: true
+          schema: { type: string, pattern: "^C[0-9]{4}$" }
+      responses:
+        "200": { description: The order and the customer's contact details }
+  /orders:
+    get:
+      operationId: list_orders
+      summary: List a customer's orders
+      x-agentgate-risk: low
+      parameters:
+        - name: customerId
+          in: query
+          required: true
+          schema: { type: string, pattern: "^C[0-9]{4}$" }
+      responses:
+        "200": { description: Orders }
+  /customers/{customerId}:
+    get:
+      operationId: get_customer
+      summary: Get a customer's profile
+      x-agentgate-risk: low
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^C[0-9]{4}$" }
+      responses:
+        "200": { description: Customer profile }
+  /refunds:
+    post:
+      operationId: issue_refund
+      summary: Issue a refund against an order
+      x-agentgate-risk: high
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [orderId, customerId, amount, currency, reason]
+              properties:
+                orderId: { type: string, pattern: "^O[0-9]{4}$" }
+                customerId: { type: string, pattern: "^C[0-9]{4}$" }
+                amount: { type: number, minimum: 1, maximum: 1000000 }
+                currency: { type: string, enum: [BDT, USD] }
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        "200": { description: Refund created }
+  /messages:
+    post:
+      operationId: send_message
+      summary: Send a message to a customer
+      x-agentgate-risk: medium
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [customerId, channel, text]
+              properties:
+                customerId: { type: string, pattern: "^C[0-9]{4}$" }
+                channel: { type: string, enum: [email, sms, whatsapp] }
+                text: { type: string, minLength: 1, maxLength: 1000 }
+      responses:
+        "200": { description: Message queued }
+  /reports/export:
+    get:
+      operationId: export_report
+      summary: Export the orders report as CSV text
+      x-agentgate-risk: low
+      parameters:
+        - name: kb
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 500 }
+      responses:
+        "200": { description: Report }

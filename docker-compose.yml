@@ -1,0 +1,98 @@
+# Starts the whole system with one command:  docker compose up --build
+# Memory budget fits an 8 GB laptop (about 1.6 GB in total).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agentgate
+      POSTGRES_USER: agentgate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentgate-dev-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentgate -d agentgate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  demo-tools:
+    build:
+      context: .
+      args:
+        MODULE: demo-tools
+    environment:
+      DEMO_LATENCY_MS: ${DEMO_LATENCY_MS:-20}
+      OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      JAVA_OPTS: -Xmx192m
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8081'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          memory: 320m
+
+  gateway:
+    build:
+      context: .
+      args:
+        MODULE: gateway
+    depends_on:
+      postgres:
+        condition: service_healthy
+      demo-tools:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,demo
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/agentgate
+      SPRING_DATASOURCE_USERNAME: agentgate
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-agentgate-dev-password}
+      AGENTGATE_SECURITY_ADMIN_PASSWORD: ${AGENTGATE_ADMIN_PASSWORD:-admin-dev-password}
+      AGENTGATE_SECURITY_APPROVER_PASSWORD: ${AGENTGATE_APPROVER_PASSWORD:-approver-dev-password}
+      AGENTGATE_SECURITY_AUDITOR_PASSWORD: ${AGENTGATE_AUDITOR_PASSWORD:-auditor-dev-password}
+      AGENTGATE_WEBHOOK_SECRET: ${AGENTGATE_WEBHOOK_SECRET:-change-me-webhook-secret}
+      AGENTGATE_WEBHOOK_URL: ${AGENTGATE_WEBHOOK_URL:-}
+      AGENTGATE_DEMO_TOOLS_BASE_URL: http://demo-tools:8081
+      AGENTGATE_DEMO_SUPPORT_BOT_SECRET: ${SUPPORT_BOT_SECRET:-support-bot-dev-secret}
+      AGENTGATE_DEMO_OPS_BOT_SECRET: ${OPS_BOT_SECRET:-ops-bot-dev-secret}
+      AGENTGATE_DEMO_ANALYTICS_BOT_SECRET: ${ANALYTICS_BOT_SECRET:-analytics-bot-dev-secret}
+      OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      JAVA_OPTS: -Xmx448m
+    ports:
+      - "8080:8080"
+    volumes:
+      - gatewaydata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    deploy:
+      resources:
+        limits:
+          memory: 640m
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+volumes:
+  pgdata:
+  gatewaydata:

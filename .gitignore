@@ -1,0 +1,11 @@
+target/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+*.log
+.env
+evidence/raw/*.tmp
+agents/__pycache__/
+agents/**/__pycache__/
+data/
