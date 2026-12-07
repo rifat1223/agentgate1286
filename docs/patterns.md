@@ -1,0 +1,20 @@
+# Pattern justification (C8)
+
+Every pattern below is tied to a requirement; the "alternative rejected" column is the design we considered and why we did not use it.
+
+| Pattern | Requirement it serves | Participating classes | Alternative rejected |
+|---|---|---|---|
+| **Chain of Responsibility** | FR3–FR6, FR8, FR10: each call passes independent checks in a fixed order; a new check must not edit the others (S9) | `ToolCallInterceptor`, `ToolCallInterceptor.ToolCallChain`, `ToolCallPipeline`, the eight `*Guard` classes, `DownstreamCall` (end of chain) | One `if`-ladder in a service method: every new rule edits it and ordering is implicit |
+| **Strategy** | FR3: policy conditions with different comparison semantics | `Operator` (each constant implements `test`), used by `PolicyEngine` | A `switch` inside the engine: adding an operator would mean editing the engine |
+| **Strategy** | FR5: configurable kinds of personal data | `Redactor` with rules from `AgentGateProperties.RedactionRule` | Hard-coded regexes in the guard: a new data type would need a code change |
+| **Decorator** | FR5: results are changed on their way back without the downstream knowing | `RedactionGuard`, `SizeLimitGuard` wrap `chain.proceed()` and return a new `ToolResult` | Post-processing in the MCP controller: the transport would need to know about clearances |
+| **State** | FR4: approval lifecycle (PENDING → APPROVED/REJECTED/EXPIRED/CANCELLED → EXECUTED/FAILED) with illegal moves refused | `ApprovalStatus` (allowed `next()` states), `ApprovalRequest.moveTo` | Free-form status strings set from controllers: an expired request could be approved later |
+| **Observer** (application events) | FR7, FR8, FR3: audit, approval cancellation and cache refresh react to changes without the source knowing them | `AuditEntry` → `AuditWriter`; `KillSwitchActivatedEvent` → `ApprovalService.onKillSwitch`; `PolicyActivatedEvent` / `ToolsChangedEvent` / `AgentsChangedEvent` → caches; `ApprovalRequestedEvent` → `ApprovalNotifier` (`@TransactionalEventListener` so listeners see committed data) | Direct calls from the services: kill switch would depend on approval, creating a module cycle |
+| **Adapter** | FR1: REST endpoints and MCP servers look the same to the pipeline | `ToolAdapter`, `RestToolAdapter`, `McpToolAdapter`; `OpenApiImporter` (OpenAPI → tool model) | `if (tool.kind == REST)` branches in the pipeline |
+| **Proxy** | Problem statement: "the single front door"; agents call the gateway as if it were the tool | `McpEndpoint` + `ToolCallPipeline` stand in for the downstream tool and add control | Agents calling tools directly with a client-side library: cannot be enforced |
+| **Command** | FR4 (async mode): a held call is kept and executed later, after approval | The rest of the chain captured by `ApprovalGuard.runDeferred` (context + chain), run on approval; `ApprovalRequest` stores the invocation | Asking the agent to retry after approval: the agent could change the arguments between approval and execution |
+| **Repository** | Persistence for each module | `ToolRepository`, `PolicyVersionRepository`, `ApprovalRepository`, `AuditRepository` (JDBC), ... used only inside their module (ArchUnit) | Services issuing SQL directly |
+| **Ports and adapters (dependency inversion)** | FR1 tool discovery and QA4 store failure testing | `DownstreamToolDiscovery` (port in `registry`, implemented by `McpToolAdapter`), `PolicyStore` (port, `JpaPolicyStore` adapter; a failing fake in `PolicyCacheFailSafeTest`) | `registry` calling `downstream` directly: a package cycle |
+| **MVC** | Admin web application for approvers, auditors and admins | `UiController` (controller), Thymeleaf templates (views), entities/records (model) | A single-page app: more build tooling for a few forms |
+
+**Singleton:** all services are Spring singletons managed by the container. We do not hand-write static singletons, because they cannot be swapped in tests (see `PolicyCacheFailSafeTest`, which builds `PolicyCache` with a fake store and clock).
