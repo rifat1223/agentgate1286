@@ -1,7 +1,6 @@
 package io.agentgate.gateway.admin;
 
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,7 +35,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Changed by someone else", "The record was changed at the same time; reload and try again");
     }
 
-    @ExceptionHandler({BadRequestException.class, IllegalArgumentException.class, PropertyReferenceException.class})
+    @ExceptionHandler({BadRequestException.class, IllegalArgumentException.class})
     ProblemDetail badRequest(RuntimeException e) {
         return problem(HttpStatus.BAD_REQUEST, "Bad request", e.getMessage());
     }

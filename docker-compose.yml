@@ -29,6 +29,7 @@ services:
     environment:
       DEMO_LATENCY_MS: ${DEMO_LATENCY_MS:-20}
       OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "false"
       JAVA_OPTS: -Xmx192m
     ports:
       - "8081:8081"
@@ -67,6 +68,7 @@ services:
       AGENTGATE_DEMO_OPS_BOT_SECRET: ${OPS_BOT_SECRET:-ops-bot-dev-secret}
       AGENTGATE_DEMO_ANALYTICS_BOT_SECRET: ${ANALYTICS_BOT_SECRET:-analytics-bot-dev-secret}
       OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "false"
       JAVA_OPTS: -Xmx448m
     ports:
       - "8080:8080"
