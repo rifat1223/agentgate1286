@@ -1,0 +1,11 @@
+== QA4 run 2026-12-08T14:15:33
+-- database up
+low     kb_search      -> PASSED
+medium  send_message   -> PASSED
+-- stopping postgres
+low     kb_search      -> PASSED
+medium  send_message   -> POLICY_STORE_UNAVAILABLE
+high    issue_refund   -> POLICY_STORE_UNAVAILABLE
+-- starting postgres
+-- audit chain after recovery: valid=True rows=12234
+QA4 PASS

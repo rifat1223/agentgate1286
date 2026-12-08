@@ -1,0 +1,10 @@
+== QA3 run 2026-12-08T14:15:29
+Latest audit record: #12229
+At 2026-12-08T08:07:45.836Z, agent 'ops-bot' (no end user given) called tool 'get_order' with arguments {"orderId":"O5067","customerId":"C1023"}. Policy version 1 allowed it by rule 'ops-read-any-customer'. Outcome: SUCCESS. Took 21 ms, of which the gateway added 0 ms.
+Explanation retrieved in 68 ms (target: an auditor answers in under 1 minute)
+-- verify before tampering: valid=True rows=12229
+-- tampering with row #12227 (changing its arguments)
+-- verify after tampering: valid=False firstBadSeq=12227 problem=Row content does not match its hash (row was edited)
+-- restoring row #12227
+-- verify after restoring: valid=True rows=12229
+QA3 PASS: tampering with row #12227 was detected
